@@ -19,7 +19,7 @@ PepperMint+は即時でページを改変しません。`document_start`の時�
 PepperMint+が最低限の描画を完了するまで待つには、**イベントリスナー**を使います。   
 
 ```js
-document.addEventListener("pmw_informationReady", (e: {}) => {})
+document.addEventListener("pmw_informationReady", (e) => {})
 ```
 documentの`pmw_informationReady`イベントは、**動画情報,コメント情報,アクショントラックID**の全準備が整い、最低限のレンダーが行われた時に発火します。   
 このイベントは、リンクなどから別の動画に移動した場合でも発火します。   
@@ -48,6 +48,35 @@ ID `pmw-plugin-list`のプラグインリストは、視聴ページUIの外に�
 その親に直接手を加えるだけで良い場合は、`getElementById()`を使用してください。   
 
 さらに細かい要素を特定して改変する場合は、`getElementsByClassName()`や`querySelector()`,`querySelectorAll()`などを使用します。   
+
+# 要素リスト
+## 推奨される要素
+以下のID/Classを持つ要素は、全体の再レンダリングを引き起こす可能性が少なく、最低限のコードで要素を追加して維持することができます。   
+基本的にはここに要素を追加することを推奨します。   
+この子要素が必ずしも安全であるとは限らないため、実際に追加した要素が基本的なシチュエーションで表示を維持できるかを確認してください。
+- ID: `pmw-header` ヘッダー
+- ID: `pmw-container` ヘッダーとフッターを除くコンテンツのコンテナ
+- ID: `pmw-plugin-list` プラグインリスト
+- ID: `pmw-videoinfo` 動画情報コンテナ(`pmw-container`の`watch-type`が`stacked`ではない場合に限る)
+- ID: `pmw-player` プレイヤーコンテナ
+- ID: `pmw-playercontroller` プレイヤーコントローラーコンテナ
+- - Class: `playercontroller-container-left` プレイヤーコントローラー左
+- - Class: `playercontroller-container-center` プレイヤーコントローラー中央
+- - Class: `playercontroller-container-right` プレイヤーコントローラー右
+- ID: `pmw-commentinput` コメント入力コンテナ
+- ID: `pmw-videoactions` 動画アクションコンテナ
+- ID: `pmw-mylists` マイリストコンテナ
+- Class: `stacker-tabbutton-container` スタッカータブボタンコンテナ
+## 常に維持されない要素
+対して、以下にリストするID/Classを持つ要素とその子要素は、ユーザーのアクションによって随時アンマウントされることがあります。   
+ここに表示を追加したり改変する必要がある場合には、MutationObserverなどの要素監視を必要とします。
+- ID: `pmw-commentlist` コメントリスト (アンマウント)
+- ID: `pmw-playlist` 再生リスト (アンマウント, デフォルトが非表示)
+- ID: `pmw-videoinfo` 動画情報コンテナ (`stacked`の場合は別のタブに切り替えられた場合, アンマウント, デフォルトが非表示)
+## 操作が発生する要素
+以下にリストする要素は、内部のスクリプトによってデータが変更される可能性が非常に高く、要素を直接改変する場合には注意が必要です。
+- ID: `pmw-element-video` (`src`の更新)
+- ID: `pmw-element-commentcanvas` (キャンバスの更新)
 
 # サンプル
 プレイヤーコントローラーにクリックするとアラートを表示するボタンを追加するUserScriptのサンプル。
